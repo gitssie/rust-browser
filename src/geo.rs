@@ -114,24 +114,14 @@ impl ProfileGeo {
         })
     }
 
-    /// Keep country and timezone stable; IP and subdivisions may rotate.
+    /// Only country changes block launch; other geographic fields may rotate.
     pub fn changes_from(&self, current: &Self) -> Vec<String> {
         let mut changes = Vec::new();
-        for (field, saved, observed) in [
-            (
-                "country_code",
-                self.country_code.as_str(),
-                current.country_code.as_str(),
-            ),
-            (
-                "timezone",
-                self.timezone.as_str(),
-                current.timezone.as_str(),
-            ),
-        ] {
-            if normalized(saved) != normalized(observed) {
-                changes.push(format!("{field}: {saved:?} -> {observed:?}"));
-            }
+        if normalized(&self.country_code) != normalized(&current.country_code) {
+            changes.push(format!(
+                "country_code: {:?} -> {:?}",
+                self.country_code, current.country_code
+            ));
         }
         changes
     }
@@ -166,12 +156,13 @@ mod tests {
     }
 
     #[test]
-    fn same_country_and_timezone_allow_ip_region_city_and_coordinates_to_rotate() {
+    fn same_country_allows_ip_region_city_timezone_and_coordinates_to_rotate() {
         let saved = sample();
         let current = ProfileGeo {
             ip: "203.0.113.11".into(),
             region: Some("Auvergne-Rhône-Alpes".into()),
             city: Some("Saint-Denis".into()),
+            timezone: "America/Cayenne".into(),
             latitude: 48.9,
             ..saved.clone()
         };
@@ -189,7 +180,7 @@ mod tests {
     }
 
     #[test]
-    fn rejects_country_and_timezone_drift() {
+    fn rejects_country_drift_regardless_of_timezone() {
         let saved = sample();
         let current = ProfileGeo {
             country_code: "DE".into(),
@@ -197,6 +188,14 @@ mod tests {
             timezone: "Europe/Berlin".into(),
             ..saved.clone()
         };
-        assert_eq!(saved.changes_from(&current).len(), 2);
+        assert_eq!(
+            saved.changes_from(&current),
+            vec!["country_code: \"FR\" -> \"DE\""]
+        );
+        let current = ProfileGeo {
+            timezone: saved.timezone.clone(),
+            ..current
+        };
+        assert_eq!(saved.changes_from(&current).len(), 1);
     }
 }

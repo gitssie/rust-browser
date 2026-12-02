@@ -732,27 +732,15 @@ async fn checked_location_with_progress(
     let changes = saved.changes_from(&current);
     if !changes.is_empty() {
         bail!(
-            "profile {id} location mismatch; browser was not started. Saved: {} / {} / {}. Current proxy exit {}: {} / {} / {}. Changed: {}. Run `browserctl-rs refresh {id}` if intentional",
+            "profile {id} location mismatch; browser was not started. Saved country: {}. Current proxy exit {} country: {}. Changed: {}. Run `browserctl-rs refresh {id}` if intentional",
             saved.country_code,
-            saved
-                .region_code
-                .as_deref()
-                .or(saved.region.as_deref())
-                .unwrap_or("-"),
-            saved.timezone,
             current.ip,
             current.country_code,
-            current
-                .region_code
-                .as_deref()
-                .or(current.region.as_deref())
-                .unwrap_or("-"),
-            current.timezone,
             changes.join("; ")
         );
     }
     println!(
-        "Current GeoIP matches {id}: {} | {} | {} | {} | {}",
+        "Current GeoIP country matches {id}: {} | {} | {} | {} | {}",
         current.ip,
         current.country_code,
         current.region.as_deref().unwrap_or("-"),

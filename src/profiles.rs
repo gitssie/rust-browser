@@ -77,7 +77,7 @@ pub struct CreateProfile {
     pub tabs: Vec<String>,
     pub proxy: ProxyChoice,
     /// None uses the proxy's detected GeoIP. Some overrides editable fields
-    /// while keeping the observed proxy IP and enforcing country/timezone identity.
+    /// while keeping the observed proxy IP and enforcing country identity.
     pub geo: Option<ProfileGeoInput>,
     pub screen: Option<ProfileScreen>,
 }
@@ -220,7 +220,7 @@ impl ProfileGeoInput {
         let changes = geo.changes_from(&observed);
         if !changes.is_empty() {
             return Err(ProfileError::Invalid(format!(
-                "custom location must match the proxy exit country and timezone: {}",
+                "custom location must match the proxy exit country: {}",
                 changes.join("; ")
             )));
         }

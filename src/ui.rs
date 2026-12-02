@@ -1809,14 +1809,14 @@ fn launch_stage_label(stage: LaunchStage) -> &'static str {
         LaunchStage::ClosePeers => "准备网络",
         LaunchStage::SwitchIp => "切换网络",
         LaunchStage::GeoIp => "获取当前位置",
-        LaunchStage::VerifyGeo => "确认地区",
+        LaunchStage::VerifyGeo => "确认国家",
         LaunchStage::StartBrowser => "打开浏览器",
     }
 }
 
 fn launch_error_message(error: &str) -> &'static str {
     if error.contains("location mismatch") {
-        "当前网络地区与浏览器保存的地区不一致，请更换网络后重试。"
+        "当前网络国家与浏览器保存的国家不一致，请更换网络后重试。"
     } else if error.contains("proxy") || error.contains("代理") {
         "网络连接失败，请检查代理设置后重试。"
     } else if error.contains("not installed") || error.contains("未安装") {

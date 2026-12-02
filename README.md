@@ -72,16 +72,16 @@ endpoint with GET or POST (POST sends an empty body), waits the configured
 number of seconds, and checks the exit IP through the SOCKS5 proxy. If the IP
 has not changed, it calls the endpoint once more after the first wait and
 checks again after another wait. HTTP or GeoIP failures also get at most one
-retry. Startup fails if the exit IP remains unchanged or its country, region,
-or timezone no longer matches the profile's saved identity. IP switching is
+retry. Startup fails if the exit IP remains unchanged or its country
+no longer matches the profile's saved identity. IP switching is
 not allowed while another browser using that proxy remains open. The switch
 endpoint is called directly. This version accepts an endpoint URL and method;
 custom headers and POST bodies are not configured yet.
 
 `create` saves the exit location, including country, region, timezone, locale,
 and coordinates. Before `open` or `scan`, the current exit must match the saved
-country, region, and timezone. Exit IP, city, and coordinates may change within
-that region. Browser fingerprint settings continue to use the saved location.
+country. Exit IP, region, city, timezone, and coordinates may change within
+that country. Browser fingerprint settings continue to use the saved location.
 `refresh` accepts the current exit location and updates the saved location while
 keeping the existing fingerprint noise seeds. The browser keeps cookies and site
 storage in the profile's own directory. `open` waits until the browser window
@@ -154,7 +154,7 @@ the selected proxy's exit through `ipwho.is` and displays the geographic values
 that will be saved. Custom mode edits those same fields and can refill them from
 GeoIP. In either mode, the selected proxy comes from the current global setting
 or this Profile's independent proxy field; the form does not contain a fixed
-proxy address. Custom country, region, and timezone must match the actual proxy
+proxy address. The custom country must match the actual proxy
 exit. WebGL and other fingerprint surfaces remain generated and pinned together.
 
 When the window opens a browser, it starts a separate `open` CLI process and
